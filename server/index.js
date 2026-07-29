@@ -1,12 +1,20 @@
 const path = require('path');
 const absolutePath = path.join(__dirname, '.env');
-
 require('dotenv').config({ path: absolutePath });
 const express = require('express')
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
 const axios = require('axios')
+const mongoose = require('mongoose')
+mongoose.connect(process.env.MONGODB_URI)
+.then(() => {console.log('Connected to MongoDB!')})
+.catch((error) => {console.log(error)})
+const Order = require('./models/Order')
+console.log(typeof Order)
+const Pantry = require('./models/Pantry')
 const app = express()
 const port = 3001
+
+
 app.use(express.json())
 
 app.get('/api/recipes', async (req, res) => {
@@ -47,7 +55,12 @@ app.post('/api/checkout', async (req,res) => {
 })),
     mode: 'payment',
     })
+    const neworder = await Order.create({
+        items: req.body.cart
+    })
+    console.log(neworder)
     res.json({url: session.url})
+    
 }
     catch(error){
         console.log(error.message)

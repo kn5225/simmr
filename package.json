@@ -6,7 +6,6 @@
   "version": "1.0.0",
   "description": "Work in progress",
   "main": "index.js",
-  "dependencies": {},
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "concurrently \"npm run dev --prefix client\" \"node server/index.js\""
