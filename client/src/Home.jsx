@@ -46,7 +46,7 @@ function Home(){
 
 return(
     <div> 
-      <input value={query} onChange={(e) => {setQuery(e.target.value)}}/>
+      <input value={query} onChange={(e) => {setQuery(e.target.value)}} onKeyDown={(e) => {if (e.key === 'Enter'){handleSearch()}}}/>
       <button onClick={handleSearch}>Submit</button>
       {loading && <p>Loading...</p>}
       {recipes.map(e => (

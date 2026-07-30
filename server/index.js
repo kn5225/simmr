@@ -9,7 +9,6 @@ mongoose.connect(process.env.MONGODB_URI)
 .then(() => {console.log('Connected to MongoDB!')})
 .catch((error) => {console.log(error)})
 const Order = require('./models/Order')
-console.log(typeof Order)
 const Pantry = require('./models/Pantry')
 const app = express()
 const port = 3001
@@ -58,7 +57,6 @@ app.post('/api/checkout', async (req,res) => {
     const neworder = await Order.create({
         items: req.body.cart
     })
-    console.log(neworder)
     res.json({url: session.url})
     
 }
