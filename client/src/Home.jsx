@@ -1,5 +1,5 @@
 import { useState} from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 function Home(){
   const [query, setQuery] = useState('');
   const [recipes, setRecipes] = useState([]);
@@ -46,6 +46,8 @@ function Home(){
 
 return(
     <div> 
+      <Link to="/pantry">Go to Pantry</Link>
+      <br />
       <input value={query} onChange={(e) => {setQuery(e.target.value)}} onKeyDown={(e) => {if (e.key === 'Enter'){handleSearch()}}}/>
       <button onClick={handleSearch}>Submit</button>
       {loading && <p>Loading...</p>}
@@ -57,7 +59,7 @@ return(
           {addedRecipes.includes(e.id)}>Add to Cart</button>
           <button onClick={() => handleRemoveFromCart(e.id)} disabled = 
           {!addedRecipes.includes(e.id)}>Remove from Cart</button>
-          <button onClick={() => {navigate(`/cook/${e.id}`)}}>Start cooking</button>
+          <button onClick={() => navigate(`/cook/${e.id}`)}>Start cooking</button>
         </div>
       ))}
       {cart.map(ingredient => (

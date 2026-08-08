@@ -3,6 +3,7 @@ import Success from './Success.jsx'
 import Cancel from './Cancel.jsx'
 import Home from './Home.jsx'
 import Cook from './Cook.jsx'
+import Pantry from './Pantry.jsx'
 function App(){
   
   return(
@@ -11,6 +12,7 @@ function App(){
         <Route path="/success" element={<Success />} />
         <Route path="/cancel" element={<Cancel />} />
         <Route path="/cook/:id" element = {<Cook />}  />
+        <Route path="/pantry" element = {<Pantry />} />
       </Routes>
       )}
 

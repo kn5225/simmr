@@ -76,8 +76,27 @@ app.get('/api/recipe/:id/instructions', async (req,res) => {
         console.log(error.message)
         res.status(500).send('API call failed')}})
 
+app.post('/api/pantry', async (req,res) => {
+    try{
+    const newpantry = await Pantry.create({
+        name: req.body.name,
+        expiryDate: req.body.expiryDate
+    })
+    res.json({message: newpantry})}
+    catch(error){
+        console.log(error.message)
+        res.status(500).send('API call failed')}
+}
+    )
 
-
+app.get('/api/pantry', async (req,res) => {
+   try{
+    const pantryItems = await Pantry.find({})
+    res.json({message: pantryItems})
+    }
+    catch(error) {
+        console.log(error.message)
+        res.status(500).send('API call failed')}})
 
 app.listen(port, () => {
     console.log(`Server running on port ${port}`)
