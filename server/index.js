@@ -76,18 +76,31 @@ app.get('/api/recipe/:id/instructions', async (req,res) => {
         console.log(error.message)
         res.status(500).send('API call failed')}})
 
-app.post('/api/pantry', async (req,res) => {
-    try{
-    const newpantry = await Pantry.create({
-        name: req.body.name,
-        expiryDate: req.body.expiryDate
-    })
-    res.json({message: newpantry})}
-    catch(error){
+app.post('/api/pantry', async (req, res) => {
+    try {
+        const name = String(req.body.name ?? '').trim().toLowerCase()
+        const expiryDate = new Date(req.body.expiryDate)
+
+        if (name.length > 50 || !/^\p{L}[\p{L}\s'-]*$/u.test(name)) {
+            return res.status(400).json({ error: 'Name can only contain letters, spaces, hyphens and apostrophes' })
+        }
+        if (isNaN(expiryDate.getTime())) {
+            return res.status(400).json({ error: 'Invalid expiry date' })
+        }
+        if (await Pantry.findOne({ name })) {
+            return res.status(409).json({ error: `${name} is already in your pantry` })
+        }
+
+        const newPantry = await Pantry.create({ name, expiryDate })
+        res.json({ message: newPantry })
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({ error: 'That item is already in your pantry' })
+        }
         console.log(error.message)
-        res.status(500).send('API call failed')}
-}
-    )
+        res.status(500).json({ error: 'Could not add item' })
+    }
+})
 
 app.get('/api/pantry', async (req,res) => {
    try{
@@ -98,6 +111,30 @@ app.get('/api/pantry', async (req,res) => {
         console.log(error.message)
         res.status(500).send('API call failed')}})
 
+app.get('/api/pantry/expiring', async (req, res) => {
+    const dateToday = new Date()
+    dateToday.setUTCHours(0, 0, 0, 0)
+    const dateNextWeek = new Date(dateToday)
+    dateNextWeek.setUTCDate(dateToday.getUTCDate() + 7);
+    try{
+        const expiring = await Pantry.find({
+            expiryDate: { $gte: dateToday, $lte: dateNextWeek}
+        })
+        const expiringItems = expiring.map(e => e.name).join(',')
+        if (expiringItems.length === 0){
+            return res.json({message: {results: []}})
+        }
+            const response = await axios.get('https://api.spoonacular.com/recipes/complexSearch', 
+            {params: {apiKey: process.env.SPOONACULAR_API_KEY, includeIngredients: expiringItems}})
+        res.json({message: response.data})
+    }
+    catch(error) {
+        console.log(error.message)
+        res.status(500).send('API call failed')}
+})
+
 app.listen(port, () => {
     console.log(`Server running on port ${port}`)
     })
+
+
