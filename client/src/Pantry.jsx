@@ -46,6 +46,12 @@ function Pantry() {
     setName('')
     setExpiryDate('')
   }
+  async function handleDelete(id) {
+  const res = await fetch(`/api/pantry/${id}`, { method: 'DELETE' })
+  if (!res.ok) return
+  await loadPantry()
+  await loadExpiring()
+}
 
   return (
     <div>
@@ -61,6 +67,7 @@ function Pantry() {
           <li key={item._id}>
             <p>{item.name}</p>
             <p>{new Date(item.expiryDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}</p>
+            <button onClick={() => handleDelete(item._id)}>Delete</button>
           </li>
         ))}
       </ul>

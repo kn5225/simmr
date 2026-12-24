@@ -132,7 +132,21 @@ app.get('/api/pantry/expiring', async (req, res) => {
         console.log(error.message)
         res.status(500).send('API call failed')}
 })
-
+app.delete('/api/pantry/:id', async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ error: 'Invalid item id' })
+        }
+        const deleted = await Pantry.findByIdAndDelete(req.params.id)
+        if (!deleted) {
+            return res.status(404).json({ error: 'Item not found' })
+        }
+        res.json({ message: deleted })
+    } catch (error) {
+        console.log(error.message)
+        res.status(500).json({ error: 'Could not delete item' })
+    }
+})
 app.listen(port, () => {
     console.log(`Server running on port ${port}`)
     })
